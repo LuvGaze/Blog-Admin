@@ -2,7 +2,7 @@
    博客管理后台前端（admin/public）
    - 登录鉴权：POST /api/auth/login → Bearer token（localStorage）
    - 内容管理：15 个内容模块（含文件夹分组与笔记本），FieldDef 动态渲染表单（YAML 引号保留写回由后端保证）
-   - 配置管理：25 个配置 target，TS-AST 字段按 keyPath 折叠渲染、数组增删拖拽、媒体预览
+   - 配置管理：24 个配置 target，TS-AST 字段按 keyPath 折叠渲染、数组增删拖拽、媒体预览
    - 备份恢复：模块级备份列表 + 恢复
    ============================================================ */
 "use strict";
@@ -1472,7 +1472,7 @@ const CFG_WORD_ZH = {
     menuAlign: "菜单对齐", stickyNavbar: "吸顶导航", siteStartDate: "建站日期", timezone: "时区",
     pages: "页面开关", friends: "友链", sponsor: "赞助", guestbook: "留言板", bangumi: "番剧",
     gallery: "相册", anime: "动漫", books: "书架", movies: "影视", games: "游戏",
-    changelog: "更新日志", routines: "日常规划", places: "足迹", notebooks: "笔记本",
+    changelog: "更新日志", routines: "日常规划", places: "足迹", notebooks: "笔记本", postList: "文章列表",
     categoryBar: "分类栏", foldArticle: "折叠文章", postListLayout: "文章列表布局", showTags: "显示标签",
     descriptionLines: "简介行数", allowSwitch: "允许切换布局", grid: "网格", masonry: "瀑布流",
     columnWidth: "列宽", post: "文章", rehypeCallouts: "提示框", showLastModified: "显示修改时间",
@@ -2019,7 +2019,7 @@ function bindSideAddField(panel) {
 
 /* ─────────── 导航菜单：专用树形编辑器 ─────────── */
 
-/** 站点功能开关（siteConfig.pages）可选项，供节点「关联功能开关」下拉 */
+/** 页面开关（pagesConfig）可选项，供节点「关联功能开关」下拉 */
 const NAV_PAGE_KEYS = [
     ["", "（不关联，始终按 enabled 显示）"],
     ["friends", "友链页面开关"],
@@ -2037,6 +2037,7 @@ const NAV_PAGE_KEYS = [
     ["routines", "规划开关"],
     ["places", "足迹开关"],
     ["notebooks", "笔记本开关"],
+    ["postList", "文章列表开关"],
 ];
 
 /** 沿「路径段」数组在树中取节点（段为数字=数组下标，字符串=对象键） */
@@ -2054,8 +2055,8 @@ function navGet(tree, segs) {
 /** 把工作副本中的节点整理为可写回 TS 的干净结构 */
 function navCleanNode(n) {
     const out = {name: stringish(n.name), url: stringish(n.url)};
-    if (n.enabled === true || n.enabled === false) out.enabled = !!n.enabled;
-    else out.enabled = true;
+    // 关联页面开关的节点：显隐完全由页面开关决定，不再写 enabled（避免出现第二个开关）
+    if (!n.pageKey) out.enabled = n.enabled !== false;
     // 外链：显式标记为外链，或 URL 以 http(s):// 或 // 开头（博客端按 external 决定是否新窗口打开）
     if (n.external === true || /^(https?:)?\/\//.test(out.url)) out.external = true;
     if (n.icon) out.icon = String(n.icon);
@@ -2115,7 +2116,8 @@ function navEditPanelHtml(node, segs) {
         <select class="nn-pagekey" data-nsf="pageKey" data-segs="${esc(dataSegs)}">${
             NAV_PAGE_KEYS.map(([k, lbl]) => `<option value="${esc(k)}" ${node.pageKey === k ? "selected" : ""}>${esc(lbl)}</option>`).join("")
         }</select></div>
-      <label class="nc-toggle"><input type="checkbox" data-nsf="enabled" data-segs="${esc(dataSegs)}" ${node.enabled === false ? "" : "checked"}> 在导航中显示</label>
+      <label class="nc-toggle"><input type="checkbox" data-nsf="enabled" data-segs="${esc(dataSegs)}" ${node.enabled === false ? "" : "checked"} ${node.pageKey ? "disabled" : ""}> 在导航中显示</label>
+      ${node.pageKey ? `<div class="array-hint">该节点已关联页面开关，显隐由「页面开关」中的对应页面决定。</div>` : ""}
       <div class="nt-ops">
         <button type="button" class="btn btn-sm btn-info" data-nsf="addchild" data-segs="${esc(dataSegs)}">＋ 添加子项</button>
         <button type="button" class="btn btn-sm" data-nsf="addsib" data-segs="${esc(dataSegs)}">＋ 添加同级</button>
@@ -2287,6 +2289,10 @@ function renderConfigPanel(read) {
     if (read.targetId === "navMenu") {
         renderNavMenuPanel(read);
         return;
+    }
+    // 页面开关：只展示各页面的 enabled 字段，路由/预取/清理策略由源码维护
+    if (read.targetId === "pages") {
+        read = {...read, fields: read.fields.filter((f) => f.keyPath.endsWith(".enabled"))};
     }
     const {top, groups, rawHtml} = groupFields(read.fields);
     const panel = $("#config-panel");
