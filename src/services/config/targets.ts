@@ -16,6 +16,15 @@ export const configTargets: ConfigTargetDef[] = [
     file: "siteConfig.ts",
     exportNames: ["siteConfig"],
     mediaPaths: ["navbar.logo.value", "favicon[*].src"],
+    saveNote: "页面开关已独立到「页面开关」标签页；修改后需重新 build 生效",
+    group: "基础",
+  },
+  {
+    id: "pages",
+    name: "页面开关",
+    file: "siteConfig.ts",
+    exportNames: ["pagesConfig"],
+    saveNote: "页面开关唯一入口：同时控制页面访问、导航显隐、sitemap 与构建产物清理；修改后需重新 build 生效",
     group: "基础",
   },
   {
@@ -82,19 +91,6 @@ export const configTargets: ConfigTargetDef[] = [
     group: "基础",
   },
   {
-    id: "navbar",
-    name: "导航栏配置",
-    file: "navBarConfig.ts",
-    exportNames: ["navBarSearchConfig"],
-    fixedSkipped: [
-      { keyPath: "LinkPresets", reason: "链接预设对象集合，后台不编辑" },
-      { keyPath: "navBarConfig", reason: "由 getDynamicNavBarConfig 函数动态生成，后台不编辑" },
-      { keyPath: "getDynamicNavBarConfig", reason: "函数体逻辑，后台不编辑" },
-    ],
-    saveNote: "导航栏链接由 siteConfig.pages 开关动态生成，如需调整请在「站点配置」修改对应开关",
-    group: "基础",
-  },
-  {
     id: "music",
     name: "音乐播放器配置",
     file: "musicConfig.ts",
@@ -112,8 +108,9 @@ export const configTargets: ConfigTargetDef[] = [
   {
     id: "license",
     name: "版权许可配置",
-    file: "licenseConfig.ts",
+    file: "footerConfig.ts",
     exportNames: ["licenseConfig"],
+    saveNote: "与页脚配置同文件（footerConfig.ts）；修改后需重新 build 生效",
     group: "基础",
   },
   {
@@ -202,14 +199,6 @@ export const configTargets: ConfigTargetDef[] = [
     exportNames: ["fontConfig"],
     saveNote: "fontFile 为空时使用系统默认字体；填写本地字体路径后全局生效",
     group: "外观美化",
-  },
-  {
-    id: "externalBangumi",
-    name: "追番数据源配置",
-    file: "externalBangumiConfig.ts",
-    exportNames: ["externalBangumiConfig"],
-    saveNote: "外部追番数据源配置，修改后需重新 build 生效",
-    group: "内容与文章",
   },
 ];
 
