@@ -2,7 +2,7 @@
  * API 冒烟测试（admin 独立工程）
  * 运行前提：已在 admin/.env 配置 ADMIN_PASSWORD 并启动服务（npm run dev / npm start）
  * 用法：node scripts/smoke-test.mjs
- * 覆盖：鉴权 / 15 个内容模块 / 25 个配置 target / YAML 引号与空值更新语义 /
+ * 覆盖：鉴权 / 15 个内容模块 / 24 个配置 target / YAML 引号与空值更新语义 /
  *       文件夹分组 CRUD（友链、网站导航）/ 单文件模块（about.mdx、spec）/ 备份恢复 / 静态后台页
  */
 import { readFileSync, existsSync } from "node:fs";
@@ -181,8 +181,13 @@ await section("配置特殊 target（footer / navbar / pio / music）");
   assert(r.status === 200, "cursor 配置可读（鼠标指针）");
   r = await req("/api/config/font");
   assert(r.status === 200, "font 配置可读（全局字体）");
-  r = await req("/api/config/externalBangumi");
-  assert(r.status === 200, "externalBangumi 配置可读（追番数据源）");
+  r = await req("/api/config/pages");
+  assert(
+    r.status === 200 && r.data.fields.some((f) => f.keyPath === "friends.enabled"),
+    "pages 配置可读（页面开关唯一入口）",
+  );
+  r = await req("/api/config/license");
+  assert(r.status === 200, "license 配置可读（已与页脚配置合并到 footerConfig.ts）");
 
   r = await req("/api/config/not-exist");
   assert(r.status === 404, "未知 target 返回 404");
